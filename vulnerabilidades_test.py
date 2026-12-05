@@ -24,9 +24,15 @@ def hacer_ping():
 @app.route('/descargar')
 def descargar_archivo():
     filename = request.args.get('file')
-    nombre_seguro = os.path.basename(filename) 
-    ruta = os.path.join("/var/www/uploads/", nombre_seguro)
-    return send_file(ruta)
+    base_dir = "/var/www/uploads/"
+    nombre_seguro = os.path.basename(filename)
+    ruta_final = os.path.abspath(os.path.join(base_dir, nombre_seguro))
+    base_dir_abs = os.path.abspath(base_dir)
+    
+    if not ruta_final.startswith(base_dir_abs):
+        return "Acceso denegado", 403
+        
+    return send_file(ruta_final)
 
 def procesar_archivo_bash(nombre_archivo):
     os.system(f"cat {nombre_archivo}")
